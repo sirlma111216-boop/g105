@@ -30,9 +30,26 @@ const {chromium}=require('playwright')
  assert.equal(await t.inputValue('select'),'0')
  console.log('Preview isolation OK')
  for(let k of [1,2,3,4,5,6,7]){
- await t.selectOption('select',String(k))
+ await t.selectOption('nav select',String(k))
  await s.getByText('STEP 0'+(k+1),{exact:false}).first().waitFor()
  console.log(k,await s.evaluate(()=>[document.body.scrollWidth,document.body.scrollHeight]))
+ if([1,2,4,5].includes(k)){
+ await s.waitForSelector('.goal')
+ assert.ok(await s.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ if(k===1){await s.locator('.lab input').press('End');assert.match(await s.innerText('.readout'),/알짜힘 4 N/)}
+ if(k===2){
+ for(let a of [0,1])for(let b of [0,1]){
+ await s.locator('.lab select').first().selectOption({index:a})
+ await s.locator('.lab select').last().selectOption({index:b})
+ await s.locator('.lab button').first().click()
+ }
+ assert.equal(await s.locator('tbody tr').count(),4)
+ }
+ if(k===4){await s.locator('.lab input').first().press('End');assert.match(await s.locator('.lab').first().innerText(),/5 N ←/)}
+ if(k===5){await s.locator('.lab input').press('End');assert.match(await s.locator('.lab').first().innerText(),/12 m/)}
+ await s.locator('.lab .soft').last().click()
+ await s.locator('[aria-pressed=true]').waitFor()
+ }
  if(k===3){
  await s.tap('#run')
  const cdp=await s.context().newCDPSession(s)

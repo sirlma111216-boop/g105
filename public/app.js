@@ -81,11 +81,9 @@ function lesson(body,k){
  5:['최고점에서 잠깐 멈출까요?','발사할 때 힘을 받아 출발한 뒤, 공기 저항을 무시하면 비행 중에는 <strong>아래쪽으로 중력</strong>만 작용해요. 앞으로 미는 힘이 계속 필요하지 않아요.','가로 속도는 일정해요. 세로로는 올라갈 때 느려지고 최고점에서 세로 속도가 0이 된 뒤 아래로 점점 빨라져요. 두 운동이 합쳐져 포물선을 그려요.','최고점에서 속력과 알짜힘은 각각 얼마일까요?','가로로 계속 이동하므로 속력은 0보다 커요. 알짜힘은 여전히 아래로 작용하는 중력과 같아요.',0]
  }[k]
  body.innerHTML=`<section class="lesson"><small>비상교육 과학 1 · ${k<3?'170–171쪽':'178–181쪽'}</small><h2>${title}</h2><div class="grid"><div><div class="mini">${icon(n)}</div>${a}</div><div class="note">${b}</div></div><details><summary>${q}</summary>${answer}</details><div id="try"></div></section>`
- if(k===4){
- $('#try').innerHTML='<hr><b>무엇이 변할까요? 사례를 눌러 확인하세요.</b>'+['곧게 떨어지는 사과','일정한 속력으로 도는 대관람차','비스듬히 던진 농구공'].map((x,i)=>'<button class="soft" data-i="'+i+'">'+x+'</button>').join('')+'<p id="why"></p>'
- $('#try').onclick=e=>{let i=e.target.dataset.i;if(i)$('#why').textContent=['속력만 증가해요. 아래로 향하는 방향은 같아요.','방향만 변해요. 속력이 일정해도 알짜힘은 0이 아니에요.','속력과 방향이 모두 변해요. 올라갈 때와 내려올 때를 비교하세요.'][i]}
- }
+ inquiry(body,k)
 }
 function record(score){if(!preview&&!state.teacher)sync('score',{score})}
 if(preview)move(0);else if(session)sync();else home()
+
 
