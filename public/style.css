@@ -27,4 +27,18 @@ iframe{border:0;width:100%;flex:1}
 }
 @media(orientation:landscape) and (max-height:500px){.snow{height:88dvh}.brief{font-size:13px}.play.ice{grid-template-columns:45% 1fr}}
 .ice .brief{height:96px;overflow:auto}.ice .keys{font-size:16px}@media(max-width:650px){.ice .brief{height:63px}}
-.goal{font-size:.9em;color:#315878}.concept{padding:18px;border-radius:16px;background:#eff7fa;font-size:.9em}.concept h3{color:#086e76;margin-bottom:6px}.lesson .note{font-size:.9em;margin-bottom:0}.lesson>small{display:block;margin-bottom:10px}
+.lesson{padding:clamp(16px,2vw,26px);font-size:clamp(17px,1.35vw,21px)}
+.lesson small{display:block;margin-bottom:4px;font-size:14px}
+.lesson h2{margin-bottom:6px;font-size:clamp(23px,2.3vw,32px)}
+.goal{color:#315878}.goal b{color:#086e76}
+.concept{margin:0;overflow:hidden;border-radius:16px;background:#edf6fa;min-width:0}
+.concept img{display:block;width:100%;height:auto}
+.concept figcaption{padding:12px 16px 16px}
+.concept h3{margin:0;font-size:1.16em;letter-spacing:-.04em}
+.concept strong{display:block;font-size:.94em;margin:3px 0 6px}
+.concept p{margin:0}.lesson .note{margin-bottom:0;padding:12px 16px}
+main:has(.lesson){margin-top:8px}
+main:has(.lesson) nav{margin:0 0 5px}
+main:has(.lesson) #preview{font-size:15px;padding:6px;margin-bottom:10px}
+@media(min-width:721px){.lesson .grid{gap:16px}.lesson .concept img{max-height:35vh;object-fit:contain;background:#deeff5}}
+@media(max-width:720px){.lesson .grid{display:grid;grid-template-columns:1fr}.concept figcaption{padding:12px}.lesson{font-size:16px}}

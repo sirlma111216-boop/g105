@@ -28,15 +28,15 @@ export class Room extends DurableObject{
  if(Object.keys(s.players).length>=80)return {error:'정원이 찼습니다.'}
  p=s.players[id]={name,a:0,b:0};dirty=true
  }
- if(teacher&&op==='step'&&rev===s.rev&&Number.isInteger(step)&&step>=0&&step<=7){
+ if(teacher&&op==='step'&&rev===s.rev&&Number.isInteger(step)&&step>=0&&step<=13){
  s.step=step;s.rev++;dirty=true
  }
- if(p&&op==='score'&&rev===s.rev&&[3,6].includes(s.step)&&Number.isInteger(score)&&score>=0&&score<=10000){
- let k=s.step===3?'a':'b'
+ if(p&&op==='score'&&rev===s.rev&&[6,12].includes(s.step)&&Number.isInteger(score)&&score>=0&&score<=10000){
+ let k=s.step===6?'a':'b'
  if(score>p[k]){p[k]=score;dirty=true}
  }
  if(dirty)await this.ctx.storage.put('room',s)
  let list=Object.values(s.players).sort((x,y)=>y.a+y.b-x.a-x.b)
- return {teacher,step:s.step,rev:s.rev,p,count:list.length,list:teacher||s.step===7?list:[]}
+ return {teacher,step:s.step,rev:s.rev,p,count:list.length,list:teacher||s.step===13?list:[]}
  }
 }

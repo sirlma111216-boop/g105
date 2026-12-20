@@ -12,7 +12,7 @@ const {chromium}=require('playwright')
  const assert=require('node:assert/strict')
  const demo=t.frameLocator('iframe')
  await t.click('#preview')
- for(let i=0;i<7;i++)await demo.getByText('다음 →').click()
+ for(let i=0;i<13;i++)await demo.getByText('다음 →').click()
  await demo.getByText('탐험 완료!').waitFor()
  await t.click('#closePreview')
  await t.click('#create')
@@ -21,7 +21,7 @@ const {chromium}=require('playwright')
  await s.click('form button')
  await s.waitForSelector('#body')
  await t.click('#preview')
- await demo.locator('select').selectOption('6')
+ await demo.locator('select').selectOption('12')
  await demo.locator('#fire').click()
  await t.waitForTimeout(2800)
  assert.equal(await s.locator('.code').count(),1)
@@ -29,19 +29,20 @@ const {chromium}=require('playwright')
  await t.click('#closePreview')
  assert.equal(await t.inputValue('select'),'0')
  console.log('Preview isolation OK')
- for(let k of [1,2,3,4,5,6,7]){
+ for(let k of Array.from({length:13},(_,i)=>i+1)){
  await t.selectOption('nav select',String(k))
- await s.getByText('STEP 0'+(k+1),{exact:false}).first().waitFor()
+ await s.getByText('STEP '+String(k+1).padStart(2,'0'),{exact:false}).first().waitFor()
  console.log(k,await s.evaluate(()=>[document.body.scrollWidth,document.body.scrollHeight]))
- if([1,2,4,5].includes(k)){
+ if(![6,12,13].includes(k)){
  await s.waitForSelector('.goal')
  assert.ok(await s.evaluate(()=>document.body.scrollWidth<=innerWidth))
 
- assert.equal(await s.locator(".concept").count(),4)
+ assert.equal(await s.locator(".concept img").count(),2)
+ for(const page of [t,s])await page.locator(".concept img").evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
  assert.equal(await s.locator(".lesson input,.lesson button,.lesson select").count(),0)
  assert.doesNotMatch(await s.innerText(".lesson"),/센서|실험|측정/)
  }
- if(k===3){
+ if(k===6){
  await s.tap('#run')
  const cdp=await s.context().newCDPSession(s)
  const keys=await s.locator('.keys button').evaluateAll(nodes=>nodes.map((el,id)=>{
@@ -57,9 +58,8 @@ const {chromium}=require('playwright')
  await s.tap('#run')
  assert.match(await s.innerText('.stats'),/2\/3/)
  }
- if(k===6){await s.click('#fire');await s.waitForTimeout(2400);console.log(await s.innerText('.play'));await s.reload();await s.waitForSelector('#fire')}
+ if(k===12){await s.click('#fire');await s.waitForTimeout(2400);console.log(await s.innerText('.play'));await s.reload();await s.waitForSelector('#fire')}
  }
  console.log(await t.innerText('#list'))
  }finally{await b.close()}
 })()
-
