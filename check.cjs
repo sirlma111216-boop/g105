@@ -36,19 +36,10 @@ const {chromium}=require('playwright')
  if([1,2,4,5].includes(k)){
  await s.waitForSelector('.goal')
  assert.ok(await s.evaluate(()=>document.body.scrollWidth<=innerWidth))
- if(k===1){await s.locator('.lab input').press('End');assert.match(await s.innerText('.readout'),/알짜힘 4 N/)}
- if(k===2){
- for(let a of [0,1])for(let b of [0,1]){
- await s.locator('.lab select').first().selectOption({index:a})
- await s.locator('.lab select').last().selectOption({index:b})
- await s.locator('.lab button').first().click()
- }
- assert.equal(await s.locator('tbody tr').count(),4)
- }
- if(k===4){await s.locator('.lab input').first().press('End');assert.match(await s.locator('.lab').first().innerText(),/5 N ←/)}
- if(k===5){await s.locator('.lab input').press('End');assert.match(await s.locator('.lab').first().innerText(),/12 m/)}
- await s.locator('.lab .soft').last().click()
- await s.locator('[aria-pressed=true]').waitFor()
+
+ assert.equal(await s.locator(".concept").count(),4)
+ assert.equal(await s.locator(".lesson input,.lesson button,.lesson select").count(),0)
+ assert.doesNotMatch(await s.innerText(".lesson"),/센서|실험|측정/)
  }
  if(k===3){
  await s.tap('#run')
@@ -71,3 +62,4 @@ const {chromium}=require('playwright')
  console.log(await t.innerText('#list'))
  }finally{await b.close()}
 })()
+
