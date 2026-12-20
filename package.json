@@ -1,0 +1,25 @@
+{
+  "name": "g105",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sirlma111216-boop/g105.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sirlma111216-boop/g105/issues"
+  },
+  "homepage": "https://github.com/sirlma111216-boop/g105#readme",
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "wrangler": "^4.176.0"
+  }
+}
