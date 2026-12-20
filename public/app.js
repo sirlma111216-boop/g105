@@ -1,6 +1,21 @@
 const $=s=>document.querySelector(s),main=$('main')
 const titles=['입장 대기','마찰력의 방향','마찰력 비교','마찰력 질주','알짜힘과 운동','포물선 비행','하늘섬 격파','기록과 정리']
-let session=JSON.parse(sessionStorage.room||'null'), rev=-1, state, timer
+const preview=location.search==='?preview'
+let session=preview?{code:'예시 123456'}:JSON.parse(sessionStorage.room||'null'), rev=-1, state, timer
+function addPreview(target){
+ const btn=document.createElement('button')
+ btn.id='preview'
+ btn.textContent='교사 · 전체 수업 미리보기'
+ btn.onclick=()=>{
+  const dialog=document.createElement('dialog')
+  dialog.innerHTML='<div class="row"><b>미리보기 · 학생 화면과 점수에 영향 없음</b><button id="closePreview">닫기</button></div><iframe title="전체 수업 미리보기" src="/?preview"></iframe>'
+  document.body.append(dialog)
+  dialog.onclose=()=>dialog.remove()
+  $('#closePreview').onclick=()=>dialog.close()
+  dialog.showModal()
+ }
+ target.after(btn)
+}
 const icon=(n=0)=>'<i class="sprite" style="background-position:'+n%2*100+'% '+Math.floor(n/2)*100+'%"></i>'
 function home(){
  main.innerHTML=`<section class="home"><div class="hero"><b>중학교 과학 1 · V. 힘의 작용</b><h1>하늘섬 탐험대</h1>${icon()}</div><article><h2>수업 참여하기</h2><form><label>수업 코드<input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="숫자 6자리" required></label><label>닉네임<input id="nick" maxlength="10" placeholder="실명 대신 별명 입력" required></label><button>탐험 시작하기 →</button></form><button id="create" class="soft">교사 · 수업 만들기</button><div class="quiet">로그인 없이 참여해요. 기록은 수업 개설 6시간 후 삭제됩니다.</div></article></section>`
@@ -11,6 +26,7 @@ function home(){
  }
  $('form').onsubmit=e=>{e.preventDefault();start(false)}
  $('#create').onclick=()=>start(true)
+ addPreview($('#create'))
 }
 async function sync(op='read',extra={}){
  let current=session
@@ -32,7 +48,10 @@ async function sync(op='read',extra={}){
  if($('#list'))$('#list').innerHTML=s.list.map((x,i)=>`<div class="rank row"><b>${i+1}　${x.name}</b><span>${x.a} + ${x.b}　<strong>${x.a+x.b}점</strong></span></div>`).join('')||'아직 참여한 학생이 없어요.'
  }catch(e){console.error(e);$('aside').textContent='연결을 확인해 주세요.';if(rev<0)home()}
 }
-function move(step){sync('step',{step})}
+function move(step){
+ if(preview){render({step,teacher:true});return}
+ sync('step',{step})
+}
 function render({step:k,teacher:t,p}){
  scrollTo(0,0)
  main.innerHTML=`<div class="row"><small>STEP 0${k+1} / 08　${titles[k]}</small><button class="soft" id="leave">나가기</button></div>`+
@@ -40,6 +59,13 @@ function render({step:k,teacher:t,p}){
  (t||k===7?'<article style="margin-top:16px"><h3>참여 기록 · 질주 + 격파</h3><div id="list"></div></article>':'')
  $('#leave').onclick=()=>{if(!t||confirm('교사 화면에서 나가면 이 수업을 다시 진행할 수 없습니다. 나갈까요?')){sessionStorage.removeItem('room');location.reload()}}
  let body=$('#body')
+ if(t&&!preview)addPreview($('nav'))
+ if(preview){
+  $('#leave').remove()
+  $('#status').textContent='교사 미리보기'
+  $('#list').parentElement.remove()
+  if(k===7)body.insertAdjacentHTML('afterend','<article><h3>참여 기록 예시 · 질주 + 격파</h3><div class="rank row"><b>1　구름</b><span>1800 + 2500　<strong>4300점</strong></span></div><button onclick="move(0)">처음부터 다시 보기</button></article>')
+ }
  if(!k)body.innerHTML=`<section class="grid"><div><strong>수업 코드</strong><div class="code">${session.code}</div><h2>${t?'학생 입장을 기다리고 있어요':p.name+' 대원, 입장 완료!'}</h2>${t?location.host+' 에서 코드와 닉네임을 입력하세요.':'선생님이 시작하면 화면이 자동으로 바뀝니다.'}</div><div class="stage">${icon().replace('style="','style="left:50%;top:50%;width:48%;')}</div></section>`
  else if([3,6].includes(k)){
  body.innerHTML='<section class="play"></section><p class="quiet">'+(t?'교사 시범 · 점수는 기록되지 않습니다.':'최고 기록만 반영돼요. 선생님이 단계를 바꾸면 게임이 끝나요.')+'</p>'
@@ -60,5 +86,5 @@ function lesson(body,k){
  $('#try').onclick=e=>{let i=e.target.dataset.i;if(i)$('#why').textContent=['속력만 증가해요. 아래로 향하는 방향은 같아요.','방향만 변해요. 속력이 일정해도 알짜힘은 0이 아니에요.','속력과 방향이 모두 변해요. 올라갈 때와 내려올 때를 비교하세요.'][i]}
  }
 }
-function record(score){if(!state.teacher)sync('score',{score})}
-if(session)sync();else home()
+function record(score){if(!preview&&!state.teacher)sync('score',{score})}
+if(preview)move(0);else if(session)sync();else home()
