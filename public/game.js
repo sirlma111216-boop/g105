@@ -13,55 +13,6 @@ function sprite(stage,n,x,y,w){
  el.pos=(x,y)=>{el.style.left=x/10+'%';el.style.top=y/5+'%'}
  el.pos(x,y);return el
 }
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function race(box){
- let deck=shuffle([
- ['오른쪽으로 미끄러지는 상자에 작용하는 마찰력은?','왼쪽','오른쪽','미끄러지는 방향과 반대예요.'],
- ['눈길에서 타이어 체인을 쓰면 마찰은?','커져요','작아져요','바퀴가 헛도는 것을 막아요.'],
- ['같은 상자에 책을 더 담으면 움직이기 시작할 때 필요한 힘은?','커져요','작아져요','바닥을 더 세게 눌러요.'],
- ['미끄럼틀을 더 잘 내려가려면?','매끈하게','거칠게','마찰을 줄여야 해요.'],
- ['같은 도막으로 바닥 재질의 효과만 비교해요. 같게 할 조건은?','도막 무게','바닥 재질','한 가지 조건만 바꾸세요.'],
- ['경사면에서 아래로 미끄러지는 썰매가 받는 마찰력은?','비탈 위쪽','비탈 아래쪽','접촉면을 따라 거슬러요.'],
- ['상자를 밀어도 가만히 있어요. 마찰력이 작용할까요?','작용해요','없어요','미끄러지려는 것을 막아요.'],
- ['같은 속력으로 출발한 같은 상자, 더 멀리 가려면?','작은 마찰력','큰 마찰력','마찰력이 작으면 천천히 느려져요.'],
- ['병뚜껑을 열 때 고무장갑을 끼는 까닭은?','마찰 증가','마찰 감소','손이 미끄러지지 않아요.'],
- ['경첩에 윤활유를 바르는 목적은?','마찰 감소','마찰 증가','부드럽게 움직이게 해요.']
- ])
- let i=0,score=0,combo=0,hits=0
- box.innerHTML='<div class="stage"></div><div id="hud"></div><div id="task"><h2>구름길 추격전</h2>8문제 중 6개를 맞혀 먼지몽을 따라잡으세요. 연속 정답과 빠른 선택으로 보너스!<button class="sun">질주 시작</button></div><div id="feedback"></div>'
- let stage=$('.stage'),h=sprite(stage,0,90,355,175),m=sprite(stage,3,800,355,150),task=$('#task'),hud=$('#hud'),fb=$('#feedback')
- h.style.transition='left .45s';m.style.animation='float 1.6s infinite'
- task.querySelector('button').onclick=ask
- function ask(){
- if(!box.isConnected)return
- hud.textContent=score+'점　·　'+combo+' 콤보　·　정답 '+hits+'/8'
- if(i===8){
- task.innerHTML='<h2>'+(hits>=6?'추격 성공!':'한 번 더 도전해요!')+'</h2><button>다시 달리기</button>'
- task.querySelector('button').onclick=()=>race(box);return
- }
- let [q,a,b,why]=deck[i++],start=performance.now()
- task.innerHTML='<progress max="12" value="12"></progress><b>'+i+'/8　'+q+'</b><div class="row">'+shuffle([a,b]).map(x=>'<button>'+x+'</button>').join('')+'</div>'
- let bar=task.firstChild,done=false
- function answer(x){
- if(done||!box.isConnected)return
- done=true
- let ok=x===a
- combo=ok?combo+1:0
- let bonus=ok?200+combo*30+Math.round(bar.value*10):0
- score+=bonus;if(ok){hits++;record(score)}
- tone(ok?440+combo*70:150)
- h.style.left=Math.min(91,9+hits*13)+'%'
- h.animate([{scale:1},{scale:1.25},{scale:1}],450)
- if(hits>=6)m.style.opacity=.25
- fb.textContent=(ok?'+'+bonus+'점! ':('정답 · '+a+'　'))+why
- task.querySelectorAll('button').forEach(el=>{el.disabled=true;if(el.textContent===a)el.className='sun'})
- setTimeout(ask,ok?1050:2000)
- }
- task.querySelectorAll('button').forEach(el=>el.onclick=()=>answer(el.textContent))
- function tick(){if(done||!bar.isConnected)return;bar.value=12-(performance.now()-start)/1000;if(bar.value<=0)answer('');else requestAnimationFrame(tick)}
- tick()
- }
-}
 function flight(box){
  let level=1,score=0,shots=4,blocks=[],busy=false,hero,ghosts=[],aim
  box.innerHTML=`<div class="stage"></div><div class="row"><b id="hud"></b><strong id="points"></strong></div><div><label>발사 각도 <output></output><input type="range" min="8" max="72" value="36"></label><label>당기는 세기 <output></output><input type="range" min="25" max="100" value="77"></label></div><button class="sun" id="fire">발사!</button><div><b id="feedback"></b><p class="quiet">화면을 왼쪽 아래로 당겼다 놓거나 슬라이더로 조준하세요. 탑을 무너뜨려 모든 먼지몽을 제거하세요. 남긴 발사 기회마다 150점!</p></div>`
@@ -149,3 +100,4 @@ function flight(box){
  }
  fire.onclick=launch;setup()
 }
+

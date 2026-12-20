@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),main=$('main')
-const titles=['입장 대기','마찰력의 방향','마찰력 비교','마찰력 질주','알짜힘과 운동','포물선 비행','하늘섬 격파','기록과 정리']
+const titles=['입장 대기','마찰력의 방향','마찰력 비교','빙하 썰매','알짜힘과 운동','포물선 비행','하늘섬 격파','기록과 정리']
 const preview=location.search==='?preview'
 let session=preview?{code:'예시 123456'}:JSON.parse(sessionStorage.room||'null'), rev=-1, state, timer
 function addPreview(target){
@@ -56,7 +56,7 @@ function render({step:k,teacher:t,p}){
  scrollTo(0,0)
  main.innerHTML=`<div class="row"><small>STEP 0${k+1} / 08　${titles[k]}</small><button class="soft" id="leave">나가기</button></div>`+
  (t?`<nav><button onclick="move(${k-1})" ${k?'':'disabled'}>이전</button><select aria-label="수업 단계" onchange="move(+this.value)">${titles.map((v,i)=>'<option value="'+i+'" '+(k===i?'selected':'')+'>'+(i+1)+' · '+v+'</option>').join('')}</select><button class="sun" onclick="move(${k+1})" ${k===7?'disabled':''}>다음 →</button></nav>`:'')+'<div id="body"></div>'+
- (t||k===7?'<article style="margin-top:16px"><h3>참여 기록 · 질주 + 격파</h3><div id="list"></div></article>':'')
+ (t||k===7?'<article style="margin-top:16px"><h3>참여 기록 · 썰매 + 격파</h3><div id="list"></div></article>':'')
  $('#leave').onclick=()=>{if(!t||confirm('교사 화면에서 나가면 이 수업을 다시 진행할 수 없습니다. 나갈까요?')){sessionStorage.removeItem('room');location.reload()}}
  let body=$('#body')
  if(t&&!preview)addPreview($('nav'))
@@ -64,7 +64,7 @@ function render({step:k,teacher:t,p}){
   $('#leave').remove()
   $('#status').textContent='교사 미리보기'
   $('#list').parentElement.remove()
-  if(k===7)body.insertAdjacentHTML('afterend','<article><h3>참여 기록 예시 · 질주 + 격파</h3><div class="rank row"><b>1　구름</b><span>1800 + 2500　<strong>4300점</strong></span></div><button onclick="move(0)">처음부터 다시 보기</button></article>')
+  if(k===7)body.insertAdjacentHTML('afterend','<article><h3>참여 기록 예시 · 썰매 + 격파</h3><div class="rank row"><b>1　구름</b><span>1800 + 2500　<strong>4300점</strong></span></div><button onclick="move(0)">처음부터 다시 보기</button></article>')
  }
  if(!k)body.innerHTML=`<section class="grid"><div><strong>수업 코드</strong><div class="code">${session.code}</div><h2>${t?'학생 입장을 기다리고 있어요':p.name+' 대원, 입장 완료!'}</h2>${t?location.host+' 에서 코드와 닉네임을 입력하세요.':'선생님이 시작하면 화면이 자동으로 바뀝니다.'}</div><div class="stage">${icon().replace('style="','style="left:50%;top:50%;width:48%;')}</div></section>`
  else if([3,6].includes(k)){
@@ -88,3 +88,4 @@ function lesson(body,k){
 }
 function record(score){if(!preview&&!state.teacher)sync('score',{score})}
 if(preview)move(0);else if(session)sync();else home()
+

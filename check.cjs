@@ -33,7 +33,22 @@ const {chromium}=require('playwright')
  await t.selectOption('select',String(k))
  await s.getByText('STEP 0'+(k+1),{exact:false}).first().waitFor()
  console.log(k,await s.evaluate(()=>[document.body.scrollWidth,document.body.scrollHeight]))
- if(k===3){await s.click('#task button');await s.click('#task button:first-child');await s.waitForTimeout(1300)}
+ if(k===3){
+ await s.tap('#run')
+ const cdp=await s.context().newCDPSession(s)
+ const keys=await s.locator('.keys button').evaluateAll(nodes=>nodes.map((el,id)=>{
+ const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id}
+ }))
+ assert.ok(keys[1].y<740)
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:keys.slice(0,2)})
+ await s.waitForTimeout(350)
+ assert.equal(await s.locator('.held').count(),2)
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await s.locator('#run').waitFor({timeout:40000})
+ console.log(await s.innerText('.pit'))
+ await s.tap('#run')
+ assert.match(await s.innerText('.stats'),/2\/3/)
+ }
  if(k===6){await s.click('#fire');await s.waitForTimeout(2400);console.log(await s.innerText('.play'));await s.reload();await s.waitForSelector('#fire')}
  }
  console.log(await t.innerText('#list'))
