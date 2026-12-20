@@ -5,14 +5,20 @@ const {chromium}=require('playwright')
  let t=await b.newPage(),s=await b.newPage({viewport:{width:360,height:740},hasTouch:true,isMobile:true})
  for(let p of [t,s]){
  p.setDefaultTimeout(9000)
- p.on('pageerror',console.error)
+ p.on('pageerror',err=>{console.error(err);process.exitCode=1})
  p.on('console',m=>{if(m.type()==='error')console.log(m.text())})
  await p.goto('https://g105-force.sirlma.workers.dev/')
  }
  const assert=require('node:assert/strict')
  const demo=t.frameLocator('iframe')
  await t.click('#preview')
- for(let i=0;i<13;i++)await demo.getByText('다음 →').click()
+ for(let i=1;i<=13;i++){
+ await demo.getByText('다음 →').click()
+ if(![6,12,13].includes(i)){
+ await demo.locator('.concept img').first().waitFor()
+ await demo.locator('.concept img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
+ }
+ }
  await demo.getByText('탐험 완료!').waitFor()
  await t.click('#closePreview')
  await t.click('#create')
